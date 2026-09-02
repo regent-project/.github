@@ -1,5 +1,4 @@
 <div align="center">
-  <img src="regent-logo.png" alt="Regent" width="200" />
   <h1>Regent</h1>
   <p><em>Where configuration management meets Rust's type system</em></p>
 
