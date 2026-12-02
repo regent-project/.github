@@ -10,47 +10,47 @@
 
 ## What is Regent?
 
-Regent is a **multi-paradigm configuration management system written in Rust**. It provides an engine for declarative configuration management: you define the expected state of your hosts and Regent assesses or enforces compliance with it.
+Regent is a **multi-paradigm configuration management system written in Rust**. It provides an engine for declarative configuration management: you define the desired state of your hosts and Regent assesses or applies it.
 
-Built around three concepts — **Expected State**, **Attributes**, and **Compliance** — Regent is designed to be embedded wherever it fits: a single CLI, an interactive console, a GitOps loop on each host, or a fleet-scale control plane managing thousands of hosts live. Configuration is described in YAML or directly through the Rust API, and is checked and reconciled idempotently.
+Built around three concepts — **Desired state**, **Attributes**, and **Compliance** — Regent is designed to be embedded wherever it fits: a single CLI, an interactive console, a GitOps loop on each host, or a fleet-scale control plane managing thousands of hosts live. Configuration is described in YAML or directly through the Rust API, and is checked and reconciled idempotently.
 
 ## Components
 ### The core engine
 | Component | Description |
 | --- | --- |
-| [**regent-sdk**](https://github.com/regent-project/regent-sdk) | The core engine and library. Define expected state, assess or enforce compliance, connect over SSH/localhost, and distribute tasks over the wire. |
+| [**regent-sdk**](https://github.com/regent-project/regent-sdk) | The core engine and library. Define desired state, assess compliance or apply it, connect over SSH/localhost, and distribute tasks over the wire. |
 ### The practical use cases
 | Component | Description |
 | --- | --- |
-| [**reg**](https://github.com/regent-project/reg) | A lightweight, single-binary CLI for running inventory and expected-state YAML files. Assess or enforce compliance in one command. |
+| [**reg**](https://github.com/regent-project/reg) | A lightweight, single-binary CLI for running inventory and desired-state YAML files. Assess or apply it in one command. |
 | [**regshell**](https://github.com/regent-project/regshell) | An interactive REPL console for ad-hoc, multiplexed parallel task execution across hosts — similar to `ansible-console`. |
-| [**regops**](https://github.com/regent-project/regops) | A GitOps agent that pulls expected-state YAML from a remote Git repo and reconciles localhost on a loop, running as a native systemd service. Can report its outcomes to regency. |
+| [**regops**](https://github.com/regent-project/regops) | A GitOps agent that pulls desired-state YAML from a remote Git repo and reconciles localhost on a loop, running as a native systemd service. Can report its runs to regency. |
 ### At fleet scale
 | Component | Description |
 | --- | --- |
-| [**regency**](https://github.com/regent-project/regency) | The fleet-scale control plane: selects hosts by labels, schedules Assess and Reach runs over SSH or through regops agents, records every outcome and shows the whole fleet live in a web UI. Horizontally scalable, no single point of failure (RabbitMQ + CouchDB). [Documentation](https://regent-project.github.io/regency/) |
+| [**regency**](https://github.com/regent-project/regency) | The fleet-scale control plane: selects hosts by labels, schedules Assess and Apply runs over SSH or through regops agents, records every report and shows the whole fleet live in a web UI. Horizontally scalable, no single point of failure (RabbitMQ + CouchDB). [Documentation](https://regent-project.github.io/regency/) |
 
 ## Example
 
-Describe what you want and let Regent enforce it:
+Describe what you want and let Regent apply it:
 
 ```bash
-# Assess compliance of a host against an expected state
-reg -i inventory.yaml -s expected_state.yaml -m assess
+# Assess compliance of a host against a desired state
+reg -i inventory.yaml -s desired_state.yaml -m assess
 
-# Enforce compliance (apply the expected state)
-reg -i inventory.yaml -s expected_state.yaml -m enforce
+# Apply the desired state (fix what differs)
+reg -i inventory.yaml -s desired_state.yaml -m apply
 ```
 
-The same expected state can be driven interactively from `regshell`, or reconciled automatically on a loop by `regops`.
+The same desired state can be driven interactively from `regshell`, or reconciled automatically on a loop by `regops`.
 
-At fleet scale, `regency` assigns expected states to hosts by their labels, the Kubernetes way:
+At fleet scale, `regency` assigns desired states to hosts by their labels, the Kubernetes way:
 
 ```yaml
 # assignments/web.yaml
 Selector: '{role="web", env=~"prod|staging"}'   # '{}' = every host
 Priority: 10                                     # lower runs first
-ExpectedStates: [nginx, nginx-prod]              # the last one wins
+DesiredStates: [nginx, nginx-prod]               # the last one wins
 ```
 
 Try it on one machine (RabbitMQ, CouchDB and every regency component, not for production):
