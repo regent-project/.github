@@ -28,7 +28,7 @@ Built around three concepts — **Desired state**, **Attributes**, and **Complia
 ### At fleet scale
 | Component | Description |
 | --- | --- |
-| [**regency**](https://github.com/regent-project/regency) | The fleet-scale control plane: selects hosts by labels, schedules Assess and Apply runs over SSH or through regops agents, records every report and shows the whole fleet live in a web UI. Horizontally scalable, no single point of failure (RabbitMQ + CouchDB). [Documentation](https://regent-project.github.io/regency/) |
+| [**regency**](https://github.com/regent-project/regency) | The fleet-scale control plane: selects hosts by labels, schedules Assess and Apply runs over SSH or through regops agents, records every report and shows the whole fleet live in a web UI, or from your terminal with its CLI, `regencyctl`. Horizontally scalable, no single point of failure (RabbitMQ + CouchDB). [Documentation](https://regent-project.github.io/regency/) |
 
 ## Example
 
@@ -51,6 +51,15 @@ At fleet scale, `regency` assigns desired states to hosts by their labels, the K
 Selector: '{role="web", env=~"prod|staging"}'   # '{}' = every host
 Priority: 10                                     # lower runs first
 DesiredStates: [nginx, nginx-prod]               # the last one wins
+```
+
+Drive it from your laptop, a CI job or a bastion with `regencyctl`, like `kubectl` for a cluster:
+
+```bash
+regencyctl login https://regency.example.com
+regencyctl get hosts -l env=prod,role=~web   # label filters, as in the web UI
+regencyctl run apply --assignment demo/web --wait
+regencyctl logs -f <job id>                  # what the job does on its host, live
 ```
 
 Try it on one machine (RabbitMQ, CouchDB and every regency component, not for production):
