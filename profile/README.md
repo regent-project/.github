@@ -44,7 +44,7 @@ reg -i inventory.yaml -s desired_state.yaml -m apply
 
 The same desired state can be driven interactively from `regshell`, or reconciled automatically on a loop by `regops`.
 
-At fleet scale, `regency` assigns desired states to hosts by their labels, the Kubernetes way:
+At fleet scale, `regency` assigns desired states to hosts by their labels, selected with Prometheus-style selectors:
 
 ```yaml
 # assignments/web.yaml
